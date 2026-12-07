@@ -11,6 +11,12 @@ require('./laravel-go-defaults');
 
 const UP = /\bApplication up\b/i;
 
+// The step packs of the framework's newer editions (Go, Rust) carry the same phrase: when a project
+// loads more than one of them, the first registers it, and the others leave it at that.
+const REGISTERED = Symbol.for('webship-js/laravel-editions/app-up-step');
+
+if (!global[REGISTERED]) {
+  global[REGISTERED] = true;
 /**
  * Assert that the page on screen is the health route's answer that the app
  * is up: HTTP 200 and "Application up" in its text or in its title (one
@@ -44,3 +50,4 @@ Then(/^the page should( not)? say that the app is up$/, async function (notCase)
     hint: 'Open the health route first (I go to "/up"); it answers 200 once the app has started, maintenance mode or not.',
   });
 });
+}
