@@ -1,0 +1,13 @@
+# The toolchain the app is made and built with: the installer's CLI, Go and Node.js, pinned.
+FROM debian:bookworm-slim
+ARG GO_VERSION=1.27.4
+ARG NODE_VERSION=24.23.0
+ARG LARAVEL_CLI_VERSION=0.5.1
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl git xz-utils procps \
+ && rm -rf /var/lib/apt/lists/* \
+ && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -xz -C /usr/local \
+ && curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" | tar -xJ -C /usr/local --strip-components=1 \
+ && curl -fsSL "https://github.com/laravel/cli-releases/releases/download/v${LARAVEL_CLI_VERSION}/laravel-cli-x86_64-unknown-linux-musl.tar.xz" | tar -xJ -C /usr/local/bin --strip-components=1 laravel-cli-x86_64-unknown-linux-musl/laravel
+ENV PATH=/usr/local/go/bin:/work/gopath/bin:$PATH \
+    GOPATH=/work/gopath GOCACHE=/work/gocache npm_config_cache=/work/npm-cache HOME=/work/home
