@@ -1,6 +1,9 @@
 package bootstrap
 
 import (
+	"os"
+	"strings"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -39,6 +42,12 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			// Behind a proxy that ends TLS (the router of a container runtime), TRUSTED_PROXIES lists the
+			// proxies whose X-Forwarded-* headers the app believes, "*" for whichever one calls it.
+			if proxies := os.Getenv("TRUSTED_PROXIES"); proxies != "" {
+				m.Proxies = strings.Split(proxies, ",")
+			}
+
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{

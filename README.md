@@ -59,6 +59,26 @@ SITE_DIR="$PWD/laravel-go-app" laravel-go-steps/.github/scripts/build-app.sh
 The app answers at `http://127.0.0.1:8000` and its mailbox at `http://127.0.0.1:8125`. `APP_PORT` and
 `MAIL_PORT` choose other ports; `laravel-go-steps/.github/scripts/app.sh remove` removes the containers.
 
+In the [Webship Workspace](https://github.com/webship/workspace), its Go edition plugin builds the app
+instead, with the same installer and this pack's test app on it, in a sites folder of the workspace
+(`dev/` here, which the plugin's needs add to a new workspace; `test/`, `sandboxes/` and `demos/` work
+the same once added). It runs on DDEV, the workspace's default container runtime:
+
+```bash
+bash core/scripts/plugins.sh --require @webship.co/workspace-laravel-go --with-needs
+bash core/scripts/plugins.sh --activate laravel-go --with-needs
+bash core/scripts/plugins.sh --install laravel-go
+bash dev/cmd-laravel-go-project.sh mygoapp --install --add-users --production
+```
+
+That app answers at `https://mygoapp.ddev.site` and its mailbox at `https://mygoapp.ddev.site:8026`.
+`--production` runs it as the script's app runs (the error pages, never the debug page). Its accounts
+are the plugin's: `member` (address verified) and `unverified`, each named as its handle, with the
+workspace's shared password `dD.123123ddd` (step 3 names them). It has the test app's failing page for
+the 500 page and the debug page lane. `bash dev/cmd-tools-laravel-go-cli.sh mygoapp --down --secret
+webship-maintenance-bypass` and `--up` put it in and out of maintenance mode, `--debug` and
+`--production` switch its mode.
+
 **2. A test project.**
 
 ```bash
@@ -110,6 +130,12 @@ module.exports = {
 };
 ```
 
+On an app from the Webship Workspace (step 1), the accounts are the plugin's: `member: { email:
+'member@example.com', password: 'dD.123123ddd', name: 'member' }` and `unverified: { email:
+'unverified@example.com', password: 'dD.123123ddd', name: 'unverified' }`, and `mailUrl` is the
+project's mailbox, `https://mygoapp.ddev.site:8026` (`MAIL_URL`). Its address goes in `LAUNCH_URL`
+(step 5).
+
 **4. A first feature**, `tests/features/first-run.feature`:
 
 ```gherkin
@@ -127,8 +153,8 @@ Feature: First run
     And the page should not show debug information
 ```
 
-**5. Run it.** Set `LAUNCH_URL` to the address of the app (and `MAIL_URL` to its mailbox if you chose
-other ports in step 1).
+**5. Run it.** Set `LAUNCH_URL` to the address of the app: `http://127.0.0.1:8000` for the build
+script's app, `https://mygoapp.ddev.site` for the Workspace's (and `MAIL_URL` to its mailbox).
 
 ```bash
 LAUNCH_URL=http://127.0.0.1:8000 npm test
