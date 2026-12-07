@@ -26,6 +26,7 @@ IMAGE="${NAME}-toolchain:1"
 
 docker build -q -t "${IMAGE}" -f "${here}/Dockerfile.toolchain" "${here}" > /dev/null
 "${here}/app.sh" remove > /dev/null 2>&1 || true
+[ -d "${SITE_DIR}" ] && chmod -R u+w "${SITE_DIR}"
 rm -rf "${SITE_DIR}" && mkdir -p "${SITE_DIR}"
 SITE_DIR="$(cd "${SITE_DIR}" && pwd)"
 mkdir -p "${SITE_DIR}/home"
@@ -38,7 +39,7 @@ docker run -d --name "${NAME}-mail" --network "${NAME}" --memory 128m \
 docker run -d --name "${NAME}-app" --network "${NAME}" --memory 1g --memory-swap 1g \
   --user "$(id -u):$(id -g)" -p "127.0.0.1:${APP_PORT}:8000" \
   -v "${SITE_DIR}:/work" -v "${root}/test-app:/test-app:ro" -w /work \
-  -e GOGC=20 -e GOFLAGS=-p=2 -e GOMAXPROCS=2 \
+  -e GOGC=20 -e GOFLAGS="-p=2 -modcacherw" -e GOMAXPROCS=2 \
   "${IMAGE}" sleep infinity > /dev/null
 
 run() { docker exec "${NAME}-app" bash -c "$1" < /dev/null; }
