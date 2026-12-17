@@ -2,6 +2,10 @@
 
 # laravel-go-steps
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/laravel-go-steps) · [GitHub](https://github.com/webship/laravel-go-steps) · [Issues](https://github.com/webship/laravel-go-steps/issues) · [Releases](https://github.com/webship/laravel-go-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/laravel-go-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 Cucumber step definitions and features for testing apps of Laravel's Go edition with
 [webship-js](https://webship.co/docs/webship-js/2.0.x), a BDD browser automation harness built on
 Playwright and Cucumber-js.
@@ -193,6 +197,16 @@ Not tested: completing a registration (the suite never creates an account), veri
 good, deleting an account, and the limit on login attempts (its scenario is `@wip` until
 `@webship-js/laravel-steps` 2.0.3, which reads an error page the app puts in place of the form).
 
+## Install
+
+```bash
+npm install --save-dev webship-js @webship-js/laravel-go-steps
+```
+
+Then add its steps to `cucumber.js`, after those of webship-js, as in [From nothing to a green run](#from-nothing-to-a-green-run).
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-laravel-go`](https://webship.co/docs/webship-workspace/1.0.x/plugins/laravel-go) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-laravel-go#install).
+
 ## The test app
 
 [`test-app/`](test-app/) is what the suite needs on top of the installer's app, and nothing more:
@@ -211,6 +225,17 @@ good, deleting an account, and the limit on login attempts (its scenario is `@wi
 
 `test-app/apply.sh <app folder>` puts it on a new app; the Webship Workspace plugin for the Go edition
 does the same. It ships in the package too.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of Laravel (Go) (the build makes them with its own tools).
+
+| User | Role in Laravel (Go) | What they can do |
+| --- | --- | --- |
+| `member` | verified email | Dashboard, settings |
+| `unverified` | unverified email | Kept on the verification notice |
+
+Roles as Laravel (Go) documents them: https://laravel.com/docs/starter-kits
 
 ## Test users
 
